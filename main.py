@@ -20,8 +20,9 @@ model = joblib.load("iris_pipeline.pkl")
 @app.get("/")
 def home(request: Request):
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request}
+        request=request,
+        name="index.html",
+        context={}
     )
 
 
