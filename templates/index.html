@@ -1,0 +1,161 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iris Flower Prediction</title>
+
+    <!-- Connect CSS file -->
+    <link rel="stylesheet"
+    href="{{ url_for('static', path='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Iris Flower Prediction</h2>
+
+        <p>Enter flower measurements to predict the Iris species.</p>
+
+        <form id="predictionForm">
+
+            <label for="sl">Sepal Length (cm)</label>
+            <input
+                type="number"
+                id="sl"
+                step="any"
+                min="0"
+                placeholder="Enter sepal length"
+                required
+            >
+
+            <label for="sw">Sepal Width (cm)</label>
+            <input
+                type="number"
+                id="sw"
+                step="any"
+                min="0"
+                placeholder="Enter sepal width"
+                required
+            >
+
+            <label for="pl">Petal Length (cm)</label>
+            <input
+                type="number"
+                id="pl"
+                step="any"
+                min="0"
+                placeholder="Enter petal length"
+                required
+            >
+
+            <label for="pw">Petal Width (cm)</label>
+            <input
+                type="number"
+                id="pw"
+                step="any"
+                min="0"
+                placeholder="Enter petal width"
+                required
+            >
+
+            <button type="submit" id="predictBtn">
+                Predict Species
+            </button>
+
+        </form>
+
+        <!-- Display prediction result -->
+        <div id="result"></div>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+
+        document.getElementById("predictionForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const resultDiv = document.getElementById("result");
+            const button = document.getElementById("predictBtn");
+
+            const data = {
+
+                sepal_length: parseFloat(
+                    document.getElementById("sl").value
+                ),
+
+                sepal_width: parseFloat(
+                    document.getElementById("sw").value
+                ),
+
+                petal_length: parseFloat(
+                    document.getElementById("pl").value
+                ),
+
+                petal_width: parseFloat(
+                    document.getElementById("pw").value
+                )
+
+            };
+
+            try {
+
+                button.disabled = true;
+                button.innerText = "Predicting...";
+
+                resultDiv.innerText = "";
+
+                const response = await fetch("/predict", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(data)
+
+                });
+
+                const prediction = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        prediction.detail || "Prediction failed"
+                    );
+                }
+
+                resultDiv.innerHTML =
+                    "Predicted Species: " + prediction.species;
+
+            }
+
+            catch(error) {
+
+                resultDiv.innerText =
+                    "Error: " + error.message;
+
+            }
+
+            finally {
+
+                button.disabled = false;
+                button.innerText = "Predict Species";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
