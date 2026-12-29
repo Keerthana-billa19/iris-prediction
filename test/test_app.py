@@ -1,17 +1,30 @@
 
+
+import sys
+from pathlib import Path
+
 from fastapi.testclient import TestClient
+
+# Add project root to Python path
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+
+# Import FastAPI application
 from main import app
 
+# Create test client
 client = TestClient(app)
 
 
+# Test 1: Home page
 def test_home_page():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.headers["content-type"].startswith("text/html")
+    assert "text/html" in response.headers["content-type"]
 
 
+# Test 2: Iris Setosa prediction
 def test_iris_setosa_prediction():
     response = client.post(
         "/predict",
@@ -27,6 +40,7 @@ def test_iris_setosa_prediction():
     assert "Iris Setosa" in response.text
 
 
+# Test 3: Iris Versicolor prediction
 def test_iris_versicolor_prediction():
     response = client.post(
         "/predict",
@@ -42,6 +56,7 @@ def test_iris_versicolor_prediction():
     assert "Iris Versicolor" in response.text
 
 
+# Test 4: Iris Virginica prediction
 def test_iris_virginica_prediction():
     response = client.post(
         "/predict",
@@ -55,3 +70,16 @@ def test_iris_virginica_prediction():
 
     assert response.status_code == 200
     assert "Iris Virginica" in response.text
+
+
+# Test 5: Prediction with missing input
+def test_missing_input():
+    response = client.post(
+        "/predict",
+        data={
+            "sepal_length": 5.1,
+            "sepal_width": 3.5
+        }
+    )
+
+    assert response.status_code == 422
