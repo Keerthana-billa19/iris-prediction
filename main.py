@@ -1,54 +1,95 @@
-from fastapi import FastAPI, Request
-from fastapi.templating import Jinja2Templates
-from fastapi.staticfiles import StaticFiles
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+
 import joblib
+import numpy as np
+
+from pathlib import Path
+from fastapi import FastAPI, Request, Form
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
 app = FastAPI()
 
-# Connect CSS folder
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# Base directory
+BASE_DIR = Path(__file__).resolve().parent
 
-# Connect HTML folder
-templates = Jinja2Templates(directory="templates")
+# Load trained ML model
+model = joblib.load(BASE_DIR / "iris.pipeline.pkl")
 
-# Load ML model
-model = joblib.load("iris_pipeline.pkl")
+# Configure templates
+templates = Jinja2Templates(
+    directory=str(BASE_DIR / "templates")
+)
+
+# Configure static files
+app.mount(
+    "/static",
+    StaticFiles(directory=str(BASE_DIR / "static")),
+    name="static"
+)
+
+# Flower names
+flower_names = {
+    0: "Iris Setosa",
+    1: "Iris Versicolor",
+    2: "Iris Virginica"
+}
 
 
-@app.get("/")
-def home(request: Request):
+# Home page
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={}
+        context={
+            "prediction": None,
+            "error": None
+        }
     )
 
 
-class IrisData(BaseModel):
-    sepal_length: float
-    sepal_width: float
-    petal_length: float
-    petal_width: float
+# Prediction endpoint
+@app.post("/predict", response_class=HTMLResponse)
+async def predict(
+    request: Request,
+    sepal_length: float = Form(...),
+    sepal_width: float = Form(...),
+    petal_length: float = Form(...),
+    petal_width: float = Form(...)
+):
+    try:
+        # Prepare input features
+        features = np.array([[
+            sepal_length,
+            sepal_width,
+            petal_length,
+            petal_width
+        ]])
 
+        # Predict flower class
+        result = model.predict(features)[0]
 
-@app.post("/predict")
-def predict(data: IrisData):
+        # Convert prediction into flower name
+        prediction = flower_names.get(
+            int(result), str(result)
+        )
 
-    values = [[
-        data.sepal_length,
-        data.sepal_width,
-        data.petal_length,
-        data.petal_width
-    ]]
+        return templates.TemplateResponse(
+            request=request,
+            name="index.html",
+            context={
+                "prediction": prediction,
+                "error": None
+            }
+        )
 
-    prediction = model.predict(values)[0]
-
-    species = {
-        0: "Setosa",
-        1: "Versicolor",
-        2: "Virginica"
-    }
-
-    return {"species": species[int(prediction)]}
+    except Exception as e:
+        return templates.TemplateResponse(
+            request=request,
+            name="index.html",
+            context={
+                "prediction": None,
+                "error": f"Prediction error: {str(e)}"
+            }
+        )

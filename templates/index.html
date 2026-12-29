@@ -1,161 +1,101 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Iris Flower Prediction</title>
 
-    <!-- Connect CSS file -->
     <link rel="stylesheet"
-    href="{{ url_for('static', path='style.css') }}">
+          href="{{ url_for('static', path='style.css') }}">
 </head>
 
 <body>
 
     <div class="container">
 
-        <h2>Iris Flower Prediction</h2>
+        <div class="header">
+            <div class="flower-icon">🌸</div>
+            <h1>Iris Flower Prediction</h1>
+            <p>Machine Learning Based Flower Classification</p>
+        </div>
 
-        <p>Enter flower measurements to predict the Iris species.</p>
+        <form action="/predict" method="POST">
 
-        <form id="predictionForm">
+            <div class="form-grid">
 
-            <label for="sl">Sepal Length (cm)</label>
-            <input
-                type="number"
-                id="sl"
-                step="any"
-                min="0"
-                placeholder="Enter sepal length"
-                required
-            >
+                <div class="input-group">
+                    <label>Sepal Length (cm)</label>
+                    <input
+                        type="number"
+                        name="sepal_length"
+                        step="any"
+                        min="0"
+                        placeholder="e.g. 5.1"
+                        required>
+                </div>
 
-            <label for="sw">Sepal Width (cm)</label>
-            <input
-                type="number"
-                id="sw"
-                step="any"
-                min="0"
-                placeholder="Enter sepal width"
-                required
-            >
+                <div class="input-group">
+                    <label>Sepal Width (cm)</label>
+                    <input
+                        type="number"
+                        name="sepal_width"
+                        step="any"
+                        min="0"
+                        placeholder="e.g. 3.5"
+                        required>
+                </div>
 
-            <label for="pl">Petal Length (cm)</label>
-            <input
-                type="number"
-                id="pl"
-                step="any"
-                min="0"
-                placeholder="Enter petal length"
-                required
-            >
+                <div class="input-group">
+                    <label>Petal Length (cm)</label>
+                    <input
+                        type="number"
+                        name="petal_length"
+                        step="any"
+                        min="0"
+                        placeholder="e.g. 1.4"
+                        required>
+                </div>
 
-            <label for="pw">Petal Width (cm)</label>
-            <input
-                type="number"
-                id="pw"
-                step="any"
-                min="0"
-                placeholder="Enter petal width"
-                required
-            >
+                <div class="input-group">
+                    <label>Petal Width (cm)</label>
+                    <input
+                        type="number"
+                        name="petal_width"
+                        step="any"
+                        min="0"
+                        placeholder="e.g. 0.2"
+                        required>
+                </div>
 
-            <button type="submit" id="predictBtn">
-                Predict Species
+            </div>
+
+            <button type="submit">
+                Predict Flower
             </button>
 
         </form>
 
-        <!-- Display prediction result -->
-        <div id="result"></div>
+        {% if prediction %}
+        <div class="result">
+            <span>🌺</span>
+            <h2>Prediction Result</h2>
+            <h3>{{ prediction }}</h3>
+            <p>Your Iris flower has been classified successfully!</p>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <footer>
+            Powered by FastAPI & Machine Learning
+        </footer>
 
     </div>
-
-
-    <!-- JavaScript -->
-    <script>
-
-        document.getElementById("predictionForm")
-        .addEventListener("submit", async function(event) {
-
-            event.preventDefault();
-
-            const resultDiv = document.getElementById("result");
-            const button = document.getElementById("predictBtn");
-
-            const data = {
-
-                sepal_length: parseFloat(
-                    document.getElementById("sl").value
-                ),
-
-                sepal_width: parseFloat(
-                    document.getElementById("sw").value
-                ),
-
-                petal_length: parseFloat(
-                    document.getElementById("pl").value
-                ),
-
-                petal_width: parseFloat(
-                    document.getElementById("pw").value
-                )
-
-            };
-
-            try {
-
-                button.disabled = true;
-                button.innerText = "Predicting...";
-
-                resultDiv.innerText = "";
-
-                const response = await fetch("/predict", {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify(data)
-
-                });
-
-                const prediction = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        prediction.detail || "Prediction failed"
-                    );
-                }
-
-                resultDiv.innerHTML =
-                    "Predicted Species: " + prediction.species;
-
-            }
-
-            catch(error) {
-
-                resultDiv.innerText =
-                    "Error: " + error.message;
-
-            }
-
-            finally {
-
-                button.disabled = false;
-                button.innerText = "Predict Species";
-
-            }
-
-        });
-
-    </script>
 
 </body>
 </html>
